@@ -1,0 +1,49 @@
+name: content-demo
+
+services:
+  review-bot:
+    build:
+      context: .
+      args:
+        BLOG_UID: ${BLOG_UID:-10001}
+        BLOG_GID: ${BLOG_GID:-10001}
+    restart: unless-stopped
+    init: true
+    env_file:
+      - .env
+    networks:
+      - default
+      - database
+    environment:
+      HOME: /tmp/content-home
+      XDG_CACHE_HOME: /var/lib/content-demo/cache
+      HF_HOME: /var/lib/content-demo/cache/huggingface
+      GIT_SSH_COMMAND: ssh -i /run/content-ssh/id_ed25519 -o IdentitiesOnly=yes -o UserKnownHostsFile=/run/content-ssh/known_hosts
+    volumes:
+      - .:/app
+      - ${BLOG_CACHE_PATH:-/var/lib/content-demo/cache}:/var/lib/content-demo/cache
+      - ${BLOG_SSH_PATH:-/etc/content-demo/ssh}:/run/content-ssh:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m,uid=${BLOG_UID:-10001},gid=${BLOG_GID:-10001}
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # Пример ограничений. Подберите их по нагрузке своего стенда.
+    pids_limit: 256
+    mem_limit: 4g
+    cpus: 1.0
+    stop_grace_period: 90s
+    healthcheck:
+      # Проверяет доступность базы и наличие настроек внешних сервисов.
+      test: ["CMD", "python", "scripts/review_bot.py", "--check", "--strict"]
+      interval: 60s
+      timeout: 15s
+      retries: 3
+      start_period: 30s
+
+networks:
+  database:
+    external: true
+    name: ${BLOG_DB_NETWORK:-demo-db}

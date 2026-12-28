@@ -1,0 +1,29 @@
+[Unit]
+Description=Учебный бот редакции
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Пример для отдельного стенда. Замените пользователя и каталоги.
+Type=simple
+User=contentdemo
+WorkingDirectory=/opt/content-demo
+ExecStart=/opt/content-demo/.venv/bin/python3 scripts/review_bot.py
+Restart=always
+RestartSec=10
+
+# Кэш моделей хранится вне рабочего дерева.
+Environment=XDG_CACHE_HOME=/var/lib/content-demo/cache
+Environment=HF_HOME=/var/lib/content-demo/cache/huggingface
+
+# Бот читает .env в своей рабочей папке и записывает материалы в Git.
+ReadWritePaths=/opt/content-demo /var/lib/content-demo/cache
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,26 @@
+.env
+.env.*
+!.env.example
+*.log
+
+# Ключи и кэш моделей храните отдельно от рабочего дерева.
+.ssh/
+.cache/
+
+# Аудио и исходники видео не входят в репозиторий.
+reels/assets/*
+!reels/assets/.gitkeep
+core/voice/*
+!core/voice/.gitkeep
+
+# Локальные отчёты, журнал решений и состояние бота.
+STATUS.md
+CONTEXT.md
+data/bot-state.json
+logs/
+tmp/
+
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
